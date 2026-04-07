@@ -2,8 +2,10 @@ import Link from "next/link";
 import { ArrowRight, BadgeDollarSign, FileOutput, ShieldCheck, Smartphone, CheckCircle2 } from "lucide-react";
 import { redirect } from "next/navigation";
 
+import { InvoiceDocument } from "@/components/invoices/invoice-document";
 import { getOptionalSession } from "@/lib/auth";
 import { ensureOrganizationContextForUser } from "@/lib/data";
+import type { InvoiceFormState } from "@/types/domain";
 
 const highlights = [
   {
@@ -27,6 +29,108 @@ const highlights = [
     icon: FileOutput,
   },
 ];
+
+const landingInvoice: InvoiceFormState = {
+  status: "issued",
+  currencyCode: "CAD",
+  issueDate: "2026-04-07",
+  dueDate: "2026-04-21",
+  projectReference: "",
+  billTo: {
+    name: "North Star Retailers",
+    attention: "Sarah Jenkins",
+    address1: "456 Jasper Ave",
+    city: "Edmonton",
+    province: "Alberta",
+    postalCode: "T5J 1Z1",
+    country: "Canada",
+  },
+  companySnapshot: {
+    companyName: "Maple Leaf Creative Solutions Inc.",
+    email: "fazeraginder@gmail.com",
+    phone: "2261231234",
+    address1: "123 Commerce Street",
+    address2: "Suite 400",
+    city: "Toronto",
+    province: "Ontario",
+    postalCode: "M5V 2L7",
+    country: "Canada",
+    businessNumber: "123456789",
+    taxRegistrations: [
+      {
+        id: "tax-gst",
+        label: "GST/HST",
+        number: "12345 6789 RT0001",
+      },
+    ],
+  },
+  invoiceNumber: "INV-2026-016",
+  lineItems: [
+    {
+      id: "item-1",
+      description: "Web Design - Initial Mockups",
+      quantity: 10,
+      unitPrice: 120,
+    },
+    {
+      id: "item-2",
+      description: "Monthly Hosting Fee (Cloud)",
+      quantity: 1,
+      unitPrice: 50,
+    },
+    {
+      id: "item-3",
+      description: "Strategic Consulting",
+      quantity: 2,
+      unitPrice: 200,
+    },
+  ],
+  taxLines: [
+    {
+      id: "tax-1",
+      label: "HST",
+      rate: 13,
+    },
+  ],
+  paymentMethods: [
+    {
+      id: "pay-interac",
+      label: "Interac e-Transfer",
+      details: "Auto-deposit enabled. Use invoice number as the payment reference.",
+      preferred: true,
+      processingFeeEnabled: false,
+      processingFeePercent: 0,
+      processingFeeFlatAmount: 0,
+      stripePaymentLink: "",
+      stripeQrEnabled: false,
+    },
+    {
+      id: "pay-card",
+      label: "Credit Card",
+      details: "Card payment can be arranged manually outside the app.",
+      preferred: false,
+      processingFeeEnabled: true,
+      processingFeePercent: 2.9,
+      processingFeeFlatAmount: 0.3,
+      stripePaymentLink: "",
+      stripeQrEnabled: false,
+    },
+    {
+      id: "pay-cash",
+      label: "Cheque / Cash",
+      details: "Make cheques payable to your business name.",
+      preferred: false,
+      processingFeeEnabled: false,
+      processingFeePercent: 0,
+      processingFeeFlatAmount: 0,
+      stripePaymentLink: "",
+      stripeQrEnabled: false,
+    },
+  ],
+  notes:
+    "Payment is due within the agreed terms. Please include the invoice number when sending payment.",
+  amountPaid: 0,
+};
 
 export default async function HomePage() {
   const { supabase, user } = await getOptionalSession();
@@ -89,40 +193,19 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Simple Interface Mockup */}
           <div className="relative mx-auto w-full max-w-lg lg:max-w-none">
-            <div className="card-surface p-1">
-              <div className="bg-white rounded-md overflow-hidden border border-[var(--border)] shadow-sm">
-                <div className="border-b border-[var(--border)] bg-[#f9fafb] px-4 py-3 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-full bg-[#ff5f56]"></div>
-                    <div className="w-3 h-3 rounded-full bg-[#ffbd2e]"></div>
-                    <div className="w-3 h-3 rounded-full bg-[#27c93f]"></div>
-                  </div>
-                  <span className="text-xs font-medium text-[var(--muted)]">INV-2026-014</span>
-                </div>
-                <div className="p-6 sm:p-8">
-                  <div className="flex justify-between items-start mb-8">
-                    <div>
-                      <h3 className="text-2xl font-semibold">Invoice</h3>
-                      <p className="text-sm text-[var(--muted)] mt-1">Northline Studio</p>
-                    </div>
-                    <span className="status-pill" data-status="issued">Issued</span>
-                  </div>
-
-                  <div className="space-y-4 border rounded-md border-[var(--border)] p-0">
-                    <div className="flex justify-between items-center p-4 border-b border-[var(--border)]">
-                      <span className="text-sm font-medium">Design sprint</span>
-                      <span className="text-sm">$2,400.00</span>
-                    </div>
-                    <div className="flex justify-between items-center p-4 border-b border-[var(--border)] bg-[#fafbfb]">
-                      <span className="text-sm font-medium">Frontend implementation</span>
-                      <span className="text-sm">$3,850.00</span>
-                    </div>
-                    <div className="flex justify-between items-center p-4 font-semibold">
-                      <span>Total Due</span>
-                      <span>$7,062.50 CAD</span>
-                    </div>
+            <div className="card-surface overflow-hidden border border-[rgba(32,34,35,0.08)] bg-[linear-gradient(180deg,#f8fbfa_0%,#eef3f1_100%)] p-4 sm:p-5 lg:p-6">
+              <div className="relative overflow-hidden rounded-[1.25rem] border border-[rgba(32,34,35,0.08)] bg-[linear-gradient(180deg,#eff4f2_0%,#dde7e4_100%)] px-3 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] sm:px-4 sm:py-5">
+                <div className="pointer-events-none absolute inset-x-6 top-0 h-24 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.9),transparent_65%)]" />
+                <div className="relative mx-auto w-[118mm] sm:w-[138mm] lg:w-[152mm]">
+                  <div
+                    className="origin-top-left"
+                    style={{
+                      transform: "scale(0.7238)",
+                      width: "210mm",
+                    }}
+                  >
+                    <InvoiceDocument invoice={landingInvoice} printable />
                   </div>
                 </div>
               </div>
