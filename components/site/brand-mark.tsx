@@ -2,8 +2,6 @@
 
 import Image from "next/image";
 
-import logoImage from "@/logo/logo.svg";
-
 type BrandMarkProps = {
   className?: string;
 };
@@ -16,8 +14,9 @@ export function BrandMark({ className = "h-9 w-9" }: BrandMarkProps) {
         className="object-contain"
         fill
         priority
+        unoptimized
         sizes="40px"
-        src={logoImage}
+        src="/favicon.ico"
       />
     </div>
   );
